@@ -2,10 +2,12 @@ name: Monthly repository keepalive
 
 on:
   schedule:
-    # Public repositories can have scheduled workflows disabled after long inactivity.
-    # Make one tiny real commit per month so the archive collector can stay unattended.
     - cron: "41 3 1 * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/keepalive.yml"
 
 permissions:
   contents: write
