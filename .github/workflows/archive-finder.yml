@@ -12,19 +12,14 @@ on:
           - "true"
           - "false"
   schedule:
+    # UTC 07:17 / 19:17 = JST 16:17 / 04:17
     - cron: "17 7,19 * * *"
-  push:
-    branches:
-      - main
-    paths:
-      - "twitcasting-archive-finder/src/archive_finder_v3.py"
-      - ".github/workflows/archive-finder.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: "${{ github.event_name == 'push' && 'twitcasting-archive-finder-v3-smoke' || 'twitcasting-archive-finder' }}"
+  group: twitcasting-archive-finder
   cancel-in-progress: false
 
 env:
@@ -33,10 +28,13 @@ env:
   TWITCAST_CLIENT_ID: "${{ secrets.TWITCAST_CLIENT_ID || secrets.TWITCASTING_CLIENT_ID }}"
   TWITCAST_CLIENT_SECRET: "${{ secrets.TWITCAST_CLIENT_SECRET || secrets.TWITCASTING_CLIENT_SECRET }}"
   COMMONCRAWL_USER_AGENT: "${{ vars.COMMONCRAWL_USER_AGENT || 'TwitCastingArchiveFinder/0.1 (contact: https://github.com/nekoromme/twitcasting-archive-finder)' }}"
-  DRY_RUN: "${{ github.event_name == 'push' && 'true' || (github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}"
-  CC_BLOCKS_PER_RUN: "${{ github.event_name == 'push' && '4' || '2' }}"
-  TWITCAST_MAX_PER_RUN: "${{ github.event_name == 'push' && '20' || '150' }}"
-  TWITCAST_INTERVAL_SECONDS: "${{ github.event_name == 'push' && '2.5' || '3.5' }}"
+  DRY_RUN: "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}"
+  CC_BLOCKS_PER_RUN: "2"
+  TWITCAST_MAX_PER_RUN: "150"
+  TWITCAST_INTERVAL_SECONDS: "3.5"
+  COMMONCRAWL_DELAY_SECONDS: "5"
+  MAX_QUEUE_SIZE: "10000"
+  MIN_DURATION_SECONDS: "60"
   PYTHONUNBUFFERED: "1"
 
 jobs:
