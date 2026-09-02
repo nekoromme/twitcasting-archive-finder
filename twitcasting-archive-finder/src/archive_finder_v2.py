@@ -54,14 +54,15 @@ class CommonCrawlDomainClient:
         return sorted(set(names), key=crawl_sort_key, reverse=True)
 
     def params(self) -> list[tuple[str, str]]:
-        # Common CrawlのワイルドカードをURL途中に複数置く方式は使わない。
-        # twitcasting.tv ドメイン全体を1ブロックずつ取得し、/movie/<数字>だけ手元で抽出する。
+        # ドメイン検索したうえで/movie/<数字>だけをIndex Server側で絞る。
+        # これならtwitcasting.tv全体の巨大レスポンスを転送せずに済む。
         return [
             ("url", "twitcasting.tv"),
             ("matchType", "domain"),
             ("output", "json"),
             ("fl", "url,timestamp"),
             ("filter", "=status:200"),
+            ("filter", r"~url:https?://(?:www\.)?twitcasting\.tv/[^/]+/movie/[0-9]+"),
             ("collapse", "urlkey"),
             ("pageSize", str(self.config.commoncrawl_page_size)),
         ]
