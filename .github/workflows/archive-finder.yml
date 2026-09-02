@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: twitcasting-archive-finder
+  group: "${{ github.event_name == 'push' && 'twitcasting-archive-finder-v2-smoke' || 'twitcasting-archive-finder' }}"
   cancel-in-progress: false
 
 env:
@@ -34,7 +34,9 @@ env:
   TWITCAST_CLIENT_SECRET: "${{ secrets.TWITCAST_CLIENT_SECRET || secrets.TWITCASTING_CLIENT_SECRET }}"
   COMMONCRAWL_USER_AGENT: "${{ vars.COMMONCRAWL_USER_AGENT || 'TwitCastingArchiveFinder/0.1 (contact: https://github.com/nekoromme/twitcasting-archive-finder)' }}"
   DRY_RUN: "${{ github.event_name == 'push' && 'true' || (github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}"
-  CC_BLOCKS_PER_RUN: "${{ github.event_name == 'push' && '8' || '2' }}"
+  CC_BLOCKS_PER_RUN: "${{ github.event_name == 'push' && '4' || '2' }}"
+  TWITCAST_MAX_PER_RUN: "${{ github.event_name == 'push' && '20' || '150' }}"
+  TWITCAST_INTERVAL_SECONDS: "${{ github.event_name == 'push' && '2.5' || '3.5' }}"
   PYTHONUNBUFFERED: "1"
 
 jobs:
