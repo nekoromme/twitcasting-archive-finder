@@ -12,7 +12,6 @@ on:
           - "true"
           - "false"
   schedule:
-    # 04:17 / 16:17 JST = 19:17 / 07:17 UTC
     - cron: "17 7,19 * * *"
 
 permissions:
@@ -23,16 +22,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Variableを未設定でも、今回作成済みのシートを使えるよう既定値を入れている。
-  GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID || '1N_qDpt-NYLkTR09IAKIrOQcYZfWXA8Tn1cYhAN5m1ns' }}
-  GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-
-  # README記載の名前と、案内時に使ったTWITCASTING_*のどちらでも動く。
-  TWITCAST_CLIENT_ID: ${{ secrets.TWITCAST_CLIENT_ID || secrets.TWITCASTING_CLIENT_ID }}
-  TWITCAST_CLIENT_SECRET: ${{ secrets.TWITCAST_CLIENT_SECRET || secrets.TWITCASTING_CLIENT_SECRET }}
-
-  COMMONCRAWL_USER_AGENT: ${{ vars.COMMONCRAWL_USER_AGENT || 'TwitCastingArchiveFinder/0.1 (contact: https://github.com/nekoromme/twitcasting-archive-finder)' }}
-  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+  GOOGLE_SHEET_ID: "${{ vars.GOOGLE_SHEET_ID || '1N_qDpt-NYLkTR09IAKIrOQcYZfWXA8Tn1cYhAN5m1ns' }}"
+  GOOGLE_SERVICE_ACCOUNT_JSON: "${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}"
+  TWITCAST_CLIENT_ID: "${{ secrets.TWITCAST_CLIENT_ID || secrets.TWITCASTING_CLIENT_ID }}"
+  TWITCAST_CLIENT_SECRET: "${{ secrets.TWITCAST_CLIENT_SECRET || secrets.TWITCASTING_CLIENT_SECRET }}"
+  COMMONCRAWL_USER_AGENT: "${{ vars.COMMONCRAWL_USER_AGENT || 'TwitCastingArchiveFinder/0.1 (contact: https://github.com/nekoromme/twitcasting-archive-finder)' }}"
+  DRY_RUN: "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}"
   PYTHONUNBUFFERED: "1"
 
 jobs:
