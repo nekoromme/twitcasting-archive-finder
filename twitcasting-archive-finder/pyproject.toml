@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twitcasting-archive-finder"
+version = "0.1.0"
+description = "Slow, polite Common Crawl discovery with TwitCasting API validation and append-only Google Sheets output."
+requires-python = ">=3.11"
+dependencies = [
+  "google-auth>=2.35,<3",
+  "requests>=2.32,<3",
+]
+
+[project.scripts]
+twitcast-archive-finder = "archive_finder:main"
+
+[tool.setuptools]
+py-modules = ["archive_finder"]
+package-dir = {"" = "src"}
+
