@@ -29,7 +29,8 @@ env:
   TWITCAST_CLIENT_SECRET: "${{ secrets.TWITCAST_CLIENT_SECRET || secrets.TWITCASTING_CLIENT_SECRET }}"
   COMMONCRAWL_USER_AGENT: "${{ vars.COMMONCRAWL_USER_AGENT || 'TwitCastingArchiveFinder/0.1 (contact: https://github.com/nekoromme/twitcasting-archive-finder)' }}"
   DRY_RUN: "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}"
-  CC_BLOCKS_PER_RUN: "2"
+  # 2 -> 6 blocks/run. Keep the twice-daily cadence and API validation rate unchanged.
+  CC_BLOCKS_PER_RUN: "6"
   TWITCAST_MAX_PER_RUN: "150"
   TWITCAST_INTERVAL_SECONDS: "3.5"
   COMMONCRAWL_DELAY_SECONDS: "5"
