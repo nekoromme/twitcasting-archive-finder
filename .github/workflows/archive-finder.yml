@@ -17,14 +17,14 @@ on:
     branches:
       - main
     paths:
-      - "twitcasting-archive-finder/src/archive_finder_v2.py"
+      - "twitcasting-archive-finder/src/archive_finder_v3.py"
       - ".github/workflows/archive-finder.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: "${{ github.event_name == 'push' && 'twitcasting-archive-finder-v2-smoke' || 'twitcasting-archive-finder' }}"
+  group: "${{ github.event_name == 'push' && 'twitcasting-archive-finder-v3-smoke' || 'twitcasting-archive-finder' }}"
   cancel-in-progress: false
 
 env:
@@ -72,4 +72,4 @@ jobs:
           test -n "$TWITCAST_CLIENT_SECRET" || { echo "TwitCasting Client Secret のSecretが未設定です"; exit 1; }
 
       - name: Collect archive candidates
-        run: python twitcasting-archive-finder/src/archive_finder_v2.py
+        run: python twitcasting-archive-finder/src/archive_finder_v3.py
