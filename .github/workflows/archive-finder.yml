@@ -13,6 +13,12 @@ on:
           - "false"
   schedule:
     - cron: "17 7,19 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "twitcasting-archive-finder/src/archive_finder_v2.py"
+      - ".github/workflows/archive-finder.yml"
 
 permissions:
   contents: read
@@ -27,7 +33,8 @@ env:
   TWITCAST_CLIENT_ID: "${{ secrets.TWITCAST_CLIENT_ID || secrets.TWITCASTING_CLIENT_ID }}"
   TWITCAST_CLIENT_SECRET: "${{ secrets.TWITCAST_CLIENT_SECRET || secrets.TWITCASTING_CLIENT_SECRET }}"
   COMMONCRAWL_USER_AGENT: "${{ vars.COMMONCRAWL_USER_AGENT || 'TwitCastingArchiveFinder/0.1 (contact: https://github.com/nekoromme/twitcasting-archive-finder)' }}"
-  DRY_RUN: "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}"
+  DRY_RUN: "${{ github.event_name == 'push' && 'true' || (github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}"
+  CC_BLOCKS_PER_RUN: "${{ github.event_name == 'push' && '8' || '2' }}"
   PYTHONUNBUFFERED: "1"
 
 jobs:
@@ -63,4 +70,4 @@ jobs:
           test -n "$TWITCAST_CLIENT_SECRET" || { echo "TwitCasting Client Secret のSecretが未設定です"; exit 1; }
 
       - name: Collect archive candidates
-        run: python twitcasting-archive-finder/src/archive_finder.py
+        run: python twitcasting-archive-finder/src/archive_finder_v2.py
