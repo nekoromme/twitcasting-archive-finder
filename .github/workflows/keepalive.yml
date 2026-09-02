@@ -2,12 +2,9 @@ name: Monthly repository keepalive
 
 on:
   schedule:
+    # 60日放置による公開リポジトリのschedule自動停止を避けるため月1回だけ実コミット。
     - cron: "41 3 1 * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/keepalive.yml"
 
 permissions:
   contents: write
