@@ -1,0 +1,46 @@
+name: Common Crawl diagnostic
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cc-diagnostic.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe Common Crawl index
+        shell: bash
+        run: |
+          set -u
+          BASE="https://index.commoncrawl.org/CC-MAIN-2026-30-index"
+          UA="TwitCastingArchiveFinder/0.1 (contact: https://github.com/nekoromme/twitcasting-archive-finder)"
+
+          echo '=== domain + regex showNumPages ==='
+          curl -fsS --max-time 30 -A "$UA" -G "$BASE" \
+            --data-urlencode 'url=twitcasting.tv' \
+            --data-urlencode 'matchType=domain' \
+            --data-urlencode 'output=json' \
+            --data-urlencode 'filter==status:200' \
+            --data-urlencode 'filter=~url:https?://(?:www\.)?twitcasting\.tv/[^/]+/movie/[0-9]+' \
+            --data-urlencode 'collapse=urlkey' \
+            --data-urlencode 'pageSize=1' \
+            --data-urlencode 'showNumPages=true' | head -c 1000 || true
+          echo
+
+          echo '=== domain + regex page 0 ==='
+          curl -fsS --max-time 30 -A "$UA" -G "$BASE" \
+            --data-urlencode 'url=twitcasting.tv' \
+            --data-urlencode 'matchType=domain' \
+            --data-urlencode 'output=json' \
+            --data-urlencode 'fl=url,timestamp' \
+            --data-urlencode 'filter==status:200' \
+            --data-urlencode 'filter=~url:https?://(?:www\.)?twitcasting\.tv/[^/]+/movie/[0-9]+' \
+            --data-urlencode 'collapse=urlkey' \
+            --data-urlencode 'pageSize=1' \
+            --data-urlencode 'page=0' | head -n 10 || true
