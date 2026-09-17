@@ -31,6 +31,18 @@ class RobustCommonCrawlDomainClient(v2.CommonCrawlDomainClient):
                 return None
             if response.status_code in {429, 502, 503, 504}:
                 continue
+            if response.status_code == 400 and allow_404:
+                # 400を無条件に「空」と扱うと、検索条件の不具合を隠してしまう。
+                # 現在の総ページ数を再取得し、範囲外と確認できた場合だけ復旧する。
+                requested_page = int(dict(params)["page"])
+                current_pages = self.number_of_pages(self._active_crawl)
+                if requested_page >= current_pages:
+                    raise v2.CrawlPageOutOfRange(current_pages)
+            if response.status_code >= 400:
+                # 次回の原因調査に必要な索引名・ページ・サーバーの説明を残す。
+                LOG.error("Common Crawl %s page=%s HTTP %s: %s",
+                          self._active_crawl, dict(params).get("page", "metadata"),
+                          response.status_code, response.text[:500])
             response.raise_for_status()
             return response
         raise RetryLater(f"Common Crawl temporary error after retries: HTTP {last_status}")
@@ -43,7 +55,12 @@ class RobustCommonCrawlDomainClient(v2.CommonCrawlDomainClient):
         payload: Any = response.json()
         if isinstance(payload, list):
             payload = payload[0] if payload else {}
-        pages = int(payload.get("pages", 0)) if isinstance(payload, dict) else 0
+        # 不正な応答を0ページと誤認して索引を飛ばさない。
+        if not isinstance(payload, dict) or "pages" not in payload:
+            raise RetryLater("Common Crawl page count response is missing pages")
+        pages = int(payload["pages"])
+        if pages < 0:
+            raise RetryLater("Common Crawl page count must not be negative")
         LOG.info("Common Crawl %s: %s pages", crawl, pages)
         return max(0, pages)
 

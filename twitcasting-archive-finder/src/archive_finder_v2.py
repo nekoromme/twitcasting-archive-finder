@@ -35,6 +35,14 @@ DEFAULT_MAX_CREATED = int(datetime(2016, 12, 31, 14, 59, 59, tzinfo=timezone.utc
 DEFAULT_MIN_DURATION = 60
 
 
+class CrawlPageOutOfRange(RuntimeError):
+    """The server confirmed that a saved page is beyond the current index."""
+
+    def __init__(self, total_pages: int) -> None:
+        super().__init__(f"Common Crawl page is outside {total_pages} current pages")
+        self.total_pages = total_pages
+
+
 class CommonCrawlDomainClient:
     COLLINFO = "https://index.commoncrawl.org/collinfo.json"
 
@@ -166,7 +174,18 @@ def discover_blocks(
                 blocks_seen += 1
                 continue
 
-        candidates = commoncrawl.page(crawl, page, max_movie_id)
+        try:
+            candidates = commoncrawl.page(crawl, page, max_movie_id)
+        except CrawlPageOutOfRange as exc:
+            # 保存時より索引が短くなった場合だけ、次の索引へ進める。
+            # 取得済み候補は保持し、次回も同じページで停止するのを防ぐ。
+            LOG.warning("Common Crawl %s page %s no longer exists (%s pages)",
+                        crawl, page, exc.total_pages)
+            position = (position + 1) % len(collections)
+            crawl = collections[position]
+            page = 0
+            total_pages = 0
+            break
         for candidate in candidates:
             if candidate.movie_id in known_movie_ids:
                 continue
